@@ -16,7 +16,7 @@ export function useServersQuery() {
         if (data?.server) return [data.server];
         if (Array.isArray(data?.result)) return data.result;
         return [];
-      } catch (_) {
+      } catch {
         return [];
       }
     },
@@ -32,7 +32,7 @@ export function useServerDetailsQuery(serverId) {
       try {
         const data = await guildService.getServerDetails(serverId);
         return data || null;
-      } catch (_) {
+      } catch {
         return null;
       }
     },

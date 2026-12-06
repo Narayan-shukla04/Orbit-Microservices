@@ -11,6 +11,11 @@ import { jwtDecode } from "../utils/jwt.js";
 import { memberGenerator } from "../utils/membergenerator.js";
 import { ownerRoles, userRoles } from "../utils/userRoles.js";
 import axios from "axios";
+import redis from "../config/redis.js";
+
+const serverCacheKey = (userId) => `guild:servers:${userId}`;
+const invalidateServerCache = (userId) =>
+  userId ? redis?.del(serverCacheKey(userId)).catch(() => {}) : Promise.resolve();
 
 export const createServerController = asyncHandler(async (req, res) => {
   const { name, description } = req.body;
@@ -54,6 +59,7 @@ export const createServerController = asyncHandler(async (req, res) => {
 
   await channelGenerator(server._id,"general text","text",1);
   await channelGenerator(server._id,"general voice","voice",2);
+  await invalidateServerCache(owner);
 
   return res.status(201).json({
     success: true,
@@ -64,20 +70,30 @@ export const createServerController = asyncHandler(async (req, res) => {
 
 export const getServerController = asyncHandler(async (req, res) => {
   const userId = req.user;
+  const cacheKey = serverCacheKey(userId);
 
-  const memberships = await memberModel.find({ userId }).select("serverId");
+  try {
+    const cached = await redis?.get(cacheKey);
+    if (cached) return res.status(200).json(JSON.parse(cached));
+  } catch {}
+
+  const memberships = await memberModel.find({ userId }).select("serverId").lean();
   const memberServerIds = memberships.map((m) => m.serverId);
 
-  const servers = await serverModel.find({
-    $or: [{ owner: userId }, { _id: { $in: memberServerIds } }],
-  });
+  const servers = await serverModel
+    .find({ $or: [{ owner: userId }, { _id: { $in: memberServerIds } }] })
+    .lean();
 
-  return res.status(200).json({
+  const payload = {
     success: true,
     message: "servers fetched",
     servers,
     server: servers[0] || null,
-  });
+  };
+
+  await redis?.set(cacheKey, JSON.stringify(payload), "EX", 60).catch(() => {});
+
+  return res.status(200).json(payload);
 });
 
 export const serverDetailcontroller = asyncHandler(async (req, res) => {
@@ -169,6 +185,7 @@ export const joinServerController = asyncHandler(async (req, res) => {
     server._id,
     userrole._id,
   );
+  await invalidateServerCache(userId);
 
   return res.status(200).json({
     success: true,
@@ -189,6 +206,7 @@ export const deleteServerController = asyncHandler(async (req, res) => {
 
   await serverModel.deleteOne(server._id);
   await channelModel.deleteMany({serverId:server._id})
+  await invalidateServerCache(userId);
 
   return res.status(200).json({
     success: true,
@@ -213,6 +231,7 @@ export const kickMembercontroller = asyncHandler(async (req, res) => {
 
   await roleModel.deleteMany({ userId: user });
   await memberModel.deleteOne({ serverId: serverMembers.serverID });
+  await invalidateServerCache(user);
 
   res.status(200).json({
     success: true,
@@ -235,6 +254,7 @@ export const leaveServer = asyncHandler(async (req, res) => {
 
     
     await memberModel.deleteOne({userId:user})
+    await invalidateServerCache(user);
 
     
     return res.status(200).json({

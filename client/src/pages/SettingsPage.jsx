@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { useCurrentUserQuery } from "../hooks/useAuth"
-import { useRolesQuery, useCreateRoleMutation } from "../hooks/useRoles"
+import { useRolesQuery } from "../hooks/useRoles"
 import { useServersQuery, useGenerateInviteMutation } from "../hooks/useGuilds"
 import { userService } from "../services/userService"
 import { useSelector } from "react-redux"
@@ -22,7 +22,6 @@ export default function SettingsPage() {
   const currentServerId = currentServer?._id || currentServer?.id
 
   const { data: apiRoles } = useRolesQuery(currentServerId)
-  const createRoleMutation = useCreateRoleMutation(currentServerId)
   const generateInviteMutation = useGenerateInviteMutation()
 
   const rolesList = (apiRoles && apiRoles.length > 0)
@@ -79,18 +78,18 @@ export default function SettingsPage() {
   const TABS = ["profile", "overview", "roles", "channels", "members"]
 
   return (
-    <div className="flex-1 flex h-full bg-white overflow-hidden">
-      <aside className="w-52 shrink-0 bg-neutral-50 border-r border-outline-variant flex flex-col py-4 px-2 gap-1">
-        <div className="px-3 py-1 text-[11px] text-neutral-500 uppercase tracking-wider font-semibold mb-1">Settings</div>
+    <div className="flex-1 flex flex-col md:flex-row h-full bg-white overflow-hidden">
+      <aside className="w-full md:w-52 shrink-0 bg-neutral-50 border-b md:border-b-0 md:border-r border-outline-variant flex flex-row md:flex-col py-2 md:py-4 px-2 gap-1 overflow-x-auto">
+        <div className="hidden md:block px-3 py-1 text-[11px] text-neutral-500 uppercase tracking-wider font-semibold mb-1">Settings</div>
         {TABS.map(t => (
           <button key={t} onClick={() => setActiveTab(t)} type="button"
-            className={`px-3 py-1.5 rounded text-left capitalize text-xs font-medium transition-colors cursor-pointer ${activeTab === t ? "bg-white border border-outline-variant text-on-surface font-semibold" : "text-neutral-600 hover:bg-neutral-100 hover:text-on-surface"}`}>
+            className={`px-3 py-1.5 rounded text-left capitalize text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${activeTab === t ? "bg-white border border-outline-variant text-on-surface font-semibold" : "text-neutral-600 hover:bg-neutral-100 hover:text-on-surface"}`}>
             {t}
           </button>
         ))}
       </aside>
 
-      <div className="flex-1 overflow-y-auto p-6 relative">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 relative">
         {saveStatus && (
           <div className="max-w-xl mb-4 p-2.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
             <span className="material-symbols-outlined text-[16px]">check_circle</span>

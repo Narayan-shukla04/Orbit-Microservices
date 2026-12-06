@@ -34,7 +34,7 @@ gcloud run deploy orbit-guild-service \
   --source ./services/guild-service \
   --region "$REGION" \
   --allow-unauthenticated \
-  --set-env-vars "NODE_ENV=production,MONGO_URI=$MONGO_URI,JWT_SECRET=$JWT_SECRET,IK_PUB_KEY=$IK_PUB_KEY,IK_PRIV_KEY=$IK_PRIV_KEY,IK_URL_END_POINT=$IK_URL_END_POINT"
+  --set-env-vars "NODE_ENV=production,MONGO_URI=$MONGO_URI,REDIS_URL=$REDIS_URL,JWT_SECRET=$JWT_SECRET,IK_PUB_KEY=$IK_PUB_KEY,IK_PRIV_KEY=$IK_PRIV_KEY,IK_URL_END_POINT=$IK_URL_END_POINT"
 GUILD_URL="$(get_url orbit-guild-service)"
 
 # 2. Auth Service

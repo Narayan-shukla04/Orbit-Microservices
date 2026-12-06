@@ -264,9 +264,9 @@ export default function ChatPage() {
               <span className="material-symbols-outlined text-[18px]">add_circle</span>
             </button>
             <input {...register("msg")} type="text" placeholder={`Message #${activeChannel}...`}
-              className="flex-1 mx-2.5 bg-transparent text-on-surface text-xs placeholder:text-neutral-400 focus:outline-none"/>
-            <div className="flex items-center gap-1">
-              <button type="button" className="px-1.5 py-0.5 rounded text-neutral-400 hover:text-on-surface font-code text-[10px] font-bold hover:bg-neutral-200 transition-colors">GIF</button>
+              className="flex-1 min-w-0 mx-2 sm:mx-2.5 bg-transparent text-on-surface text-xs placeholder:text-neutral-400 focus:outline-none"/>
+            <div className="flex items-center gap-1 shrink-0">
+              <button type="button" className="hidden sm:inline-flex px-1.5 py-0.5 rounded text-neutral-400 hover:text-on-surface font-code text-[10px] font-bold hover:bg-neutral-200 transition-colors">GIF</button>
               <button type="button" className="p-1 rounded text-neutral-400 hover:text-on-surface transition-colors"><span className="material-symbols-outlined text-[18px]">mood</span></button>
               <button type="submit" className="ml-1 w-7 h-7 rounded bg-on-surface text-white hover:bg-neutral-800 flex items-center justify-center transition-colors cursor-pointer">
                 <span className="material-symbols-outlined text-[16px]">send</span>
@@ -277,7 +277,7 @@ export default function ChatPage() {
       </section>
 
       {memberListOpen && (
-        <aside className="w-56 flex-shrink-0 bg-neutral-50 border-l border-outline-variant flex flex-col h-full overflow-y-auto px-3 py-3 select-none">
+        <aside className="fixed right-0 top-14 bottom-0 z-20 md:static md:h-full w-56 flex-shrink-0 bg-neutral-50 border-l border-outline-variant flex flex-col overflow-y-auto px-3 py-3 select-none">
           {membersList.map(g => (
             <div key={g.group} className="mb-4">
               <h4 className="px-1 text-[11px] font-semibold text-neutral-500 uppercase tracking-wider">{g.group}</h4>

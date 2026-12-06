@@ -24,7 +24,7 @@ export default function DMPane() {
 
   return (
     <div className="flex flex-1 overflow-hidden bg-white">
-      <aside className="w-60 shrink-0 flex flex-col bg-neutral-50 border-r border-outline-variant">
+      <aside className={`${friendId ? "hidden md:flex" : "flex"} w-full md:w-60 shrink-0 flex-col bg-neutral-50 border-r border-outline-variant`}>
         <div className="p-3 border-b border-outline-variant">
           <label className="text-[10px] font-semibold text-neutral-500 uppercase tracking-wider block mb-1.5">
             Add Friend
@@ -143,9 +143,13 @@ export default function DMPane() {
       </aside>
 
       {friendId ? (
-        <Conversation friendId={String(friendId)} currentUserId={String(currentUser?._id)} />
+        <Conversation
+          friendId={String(friendId)}
+          currentUserId={String(currentUser?._id)}
+          onBack={() => setActiveFriendship(null)}
+        />
       ) : (
-        <div className="flex-1 flex items-center justify-center bg-white">
+        <div className="hidden md:flex flex-1 items-center justify-center bg-white">
           <p className="text-xs text-neutral-400">Select a friend to start a conversation.</p>
         </div>
       )}
@@ -153,7 +157,7 @@ export default function DMPane() {
   )
 }
 
-function Conversation({ friendId, currentUserId }) {
+function Conversation({ friendId, currentUserId, onBack }) {
   const { messages, send, isLoading } = useDM(friendId)
   const [input, setInput] = useState("")
   const bottomRef = useRef(null)
@@ -172,6 +176,14 @@ function Conversation({ friendId, currentUserId }) {
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-white">
       <div className="h-12 flex items-center gap-2 px-4 border-b border-outline-variant bg-white">
+        <button
+          onClick={onBack}
+          type="button"
+          className="md:hidden p-1 -ml-1 rounded text-neutral-500 hover:text-on-surface hover:bg-neutral-100 cursor-pointer"
+          title="Back to friends"
+        >
+          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+        </button>
         <div className="w-6 h-6 rounded-full bg-neutral-200 border border-outline-variant flex items-center justify-center text-[10px] font-semibold text-neutral-800">
           {friendId.slice(-2).toUpperCase()}
         </div>

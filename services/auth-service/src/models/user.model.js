@@ -22,9 +22,8 @@ const userSchema = new mongoose.Schema({
     type: String,
     sparse: true,
     trim: true,
-    maxlength: 15,
-    minlength:8,
-    select:false
+    minlength: 8,
+    select: false
   },
   dob: {
     type: Date,
@@ -57,7 +56,7 @@ const userSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "users",
   },
-},{timeseries:true});
+},{timestamps:true});
 
 
 userSchema.pre("save", function (){

@@ -7,7 +7,7 @@ import { useChannelsQuery, useCreateChannelMutation } from "../../hooks/useChann
 import { voiceService } from "../../services/voiceService"
 import { useServersQuery } from "../../hooks/useGuilds"
 
-export default function ChannelSidebar() {
+export default function ChannelSidebar({ mobileOpen = false, onClose }) {
   const dispatch = useDispatch()
   const activeChannel = useSelector(s => s.ui.activeChannel)
   const activeChannelId = useSelector(s => s.ui.activeChannelId)
@@ -87,7 +87,7 @@ export default function ChannelSidebar() {
   }
 
   return (
-    <aside className="fixed left-[72px] top-0 h-full w-[260px] bg-neutral-50 border-r border-outline-variant z-40 flex flex-col justify-between">
+    <aside className={`fixed left-[72px] top-0 h-full w-[260px] bg-neutral-50 border-r border-outline-variant z-40 flex flex-col justify-between transition-transform duration-200 ${mobileOpen ? "translate-x-0" : "-translate-x-[332px] md:translate-x-0"}`}>
       <div className="flex flex-col flex-1 overflow-y-auto">
         <div className="flex items-center justify-between px-4 py-3.5 bg-white border-b border-outline-variant">
           <button
@@ -267,7 +267,7 @@ export default function ChannelSidebar() {
           <div className="flex items-center gap-0.5">
             <button type="button" title="Mute" className="p-1 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded transition-colors"><span className="material-symbols-outlined text-[16px]">mic</span></button>
             <button type="button" title="Deafen" className="p-1 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded transition-colors"><span className="material-symbols-outlined text-[16px]">headphones</span></button>
-            <button onClick={() => dispatch(setActiveView("settings"))} type="button" title="Settings" className="p-1 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded transition-colors"><span className="material-symbols-outlined text-[16px]">settings</span></button>
+            <button onClick={() => { dispatch(setActiveView("settings")); onClose?.(); }} type="button" title="Settings" className="p-1 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded transition-colors"><span className="material-symbols-outlined text-[16px]">settings</span></button>
           </div>
         </div>
     </aside>

@@ -18,7 +18,7 @@ const getCookieOptions = (maxAge) => ({
 });
 
 export const registerController = asyncHandler(async (req, res) => {
-  const { fullname, username, email, password, dob, mobile_no } = req.body;
+  const { fullname, username, email, password, dob, mobile } = req.body;
 
   const file = req.file;
 
@@ -28,7 +28,7 @@ export const registerController = asyncHandler(async (req, res) => {
     email,
     password,
     dob,
-    mobile_no,
+    mobile_no: mobile,
     profile_pic: file
       ? (await storageInstance(file.buffer, file.originalname)).url
       : null,
@@ -82,48 +82,33 @@ export const googleAuth = (req, res, next) => {
 
 export const googleAuthCallback = asyncHandler(async (req, res) => {
   const { sub, name, given_name, picture, email } = req.user._json;
+  const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/$/, "");
 
-  console.log(req.user);
-
-  const user = await userModel.findOne({ email });
+  let user = await userModel.findOne({ email });
 
   if (user) {
     if (!user.googleId) {
       user.googleId = sub;
       await user.save();
     }
-
-    const accessToken = generateToken(user._id, "30min");
-    const refreshToken = generateToken(user._id, "7d");
-
-    res.cookie("accessToken", accessToken, getCookieOptions(30 * 60 * 1000));
-    res.cookie("refreshToken", refreshToken, getCookieOptions(7 * 24 * 60 * 60 * 1000));
-
-    return res.status(200).json({
-      success: true,
-      message: "user loggin successfully by google",
+  } else {
+    user = await userModel.create({
+      username: name || email.split("@")[0],
+      fullname: given_name || name || email.split("@")[0],
+      email,
+      profile_pic: picture,
+      googleId: sub,
+      authProvider: req.user.provider || "google",
     });
   }
 
-  const newUser = await userModel.create({
-    username: name,
-    fullname: given_name,
-    email: email,
-    profile_pic: picture,
-    googleId: sub,
-    authProvider: req.user.provider,
-  });
-
-  const accessToken = generateToken(newUser._id, "30min");
-  const refreshToken = generateToken(newUser._id, "7d");
+  const accessToken = generateToken(user._id, "30min");
+  const refreshToken = generateToken(user._id, "7d");
 
   res.cookie("accessToken", accessToken, getCookieOptions(30 * 60 * 1000));
   res.cookie("refreshToken", refreshToken, getCookieOptions(7 * 24 * 60 * 60 * 1000));
 
-  return res.status(201).json({
-    success: true,
-    message: "user created successfully by google",
-  });
+  return res.redirect(`${clientUrl}/app`);
 });
 
 export const logoutController = asyncHandler(async (req, res) => {

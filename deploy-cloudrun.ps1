@@ -62,7 +62,7 @@ gcloud run deploy orbit-guild-service `
     --source ./services/guild-service `
     --region $Region `
     --allow-unauthenticated `
-    --set-env-vars "NODE_ENV=production,MONGO_URI=$MongoUri,JWT_SECRET=$JwtSecret,IK_PUB_KEY=$IkPubKey,IK_PRIV_KEY=$IkPrivKey,IK_URL_END_POINT=$IkUrl"
+    --set-env-vars "NODE_ENV=production,MONGO_URI=$MongoUri,REDIS_URL=$RedisUrl,JWT_SECRET=$JwtSecret,IK_PUB_KEY=$IkPubKey,IK_PRIV_KEY=$IkPrivKey,IK_URL_END_POINT=$IkUrl"
 $GuildUrl = Get-ServiceUrl "orbit-guild-service"
 Write-Host "  -> Guild Service URL: $GuildUrl" -ForegroundColor Green
 

@@ -81,7 +81,8 @@ export function useLoginMutation() {
       try {
         const meRes = await userService.getMe();
         profile = meRes?.user || meRes?.data || null;
-      } catch {
+      } catch (err) {
+        console.warn("Failed to fetch profile:", err);
       }
 
       dispatch(
@@ -115,7 +116,8 @@ export function useRegisterMutation() {
       try {
         const meRes = await userService.getMe();
         profile = meRes?.user || meRes?.data || null;
-      } catch {
+      } catch (err) {
+        console.warn("Failed to fetch profile:", err);
       }
 
       dispatch(

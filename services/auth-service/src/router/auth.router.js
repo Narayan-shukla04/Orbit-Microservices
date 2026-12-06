@@ -16,9 +16,11 @@ router.post("/login",validate(loginSchema), loginController)
 router.get("/google",passport.authenticate("google",{scope:["profile","email"]}))
 
 
+const clientLoginUrl = `${(process.env.CLIENT_URL || "http://localhost:5173").replace(/\/$/, "")}/login`;
+
 router.get(
   '/google/callback',
-  passport.authenticate('google', { session: false, failureRedirect: '/login' }),
+  passport.authenticate('google', { session: false, failureRedirect: clientLoginUrl }),
   googleAuthCallback
 );
 
